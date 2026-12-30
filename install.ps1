@@ -16,7 +16,8 @@ if (Test-Path -LiteralPath $exe -PathType Container) {
 New-Item -ItemType Directory -Path $temp | Out-Null
 try {
     Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $archive
-    Expand-Archive -LiteralPath $archive -DestinationPath $temp
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    [IO.Compression.ZipFile]::ExtractToDirectory($archive, $temp)
     $downloaded = Join-Path $temp 'typasya.exe'
     & $downloaded --help | Out-Null
     if ($LASTEXITCODE -ne 0) {
