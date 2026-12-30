@@ -186,7 +186,7 @@ jobs:
           test -f "packages/typasya-${RELEASE_TAG#v}-py3-none-any.whl"
           tag_options=(--verify-tag)
           if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
-            tag_options=(--target "$RELEASE_SHA")
+            tag_options=(--target "$RELEASE_SHA" --latest)
           fi
           notes="$RUNNER_TEMP/typasya-release-notes.md"
           sed -n '/^## Install from the terminal$/,/^## Portable downloads$/{ /^## Portable downloads$/d; p; }' README.md > "$notes"
