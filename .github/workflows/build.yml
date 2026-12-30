@@ -104,6 +104,54 @@ jobs:
               with tarfile.open(package.with_suffix(".tar.gz"), "w:gz") as archive:
                   archive.add(binary, arcname=binary.name)
                   archive.add("README.md")
+      - name: Verify standard shell installer
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          scratch=$(mktemp -d)
+          trap 'rm -rf "$scratch"' EXIT
+          export HOME="$scratch"
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            export SHELL=/bin/zsh
+          else
+            export SHELL=/bin/bash
+          fi
+          sh install.sh
+          "$SHELL" -ic 'test "$(typasya --quote-count)" = 1008'
+      - name: Verify Windows PowerShell installer
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $scratch = Join-Path $env:RUNNER_TEMP 'typasya-installer-check'
+          New-Item -ItemType Directory -Path $scratch | Out-Null
+          $env:LOCALAPPDATA = $scratch
+          $key = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Environment')
+          $originalPath = $key.GetValue('Path', $null, 'DoNotExpandEnvironmentNames')
+          if ($null -ne $originalPath) {
+              $originalKind = $key.GetValueKind('Path')
+          }
+          try {
+              & ([scriptblock]::Create((Get-Content -LiteralPath install.ps1 -Raw)))
+              $bin = Join-Path $scratch 'Programs\Typasya'
+              if ((Get-Command typasya -CommandType Application).Source -ne (Join-Path $bin 'typasya.exe')) {
+                  throw 'The installer did not put Typasya on this session PATH.'
+              }
+              if (($key.GetValue('Path') -split ';') -notcontains $bin) {
+                  throw 'The installer did not save Typasya in the user PATH.'
+              }
+              $count = & typasya --quote-count
+              if ($LASTEXITCODE -ne 0 -or $count -ne '1008') {
+                  throw "Unexpected installed quote count: $count"
+              }
+          } finally {
+              if ($null -eq $originalPath) {
+                  $key.DeleteValue('Path', $false)
+              } else {
+                  $key.SetValue('Path', $originalPath, $originalKind)
+              }
+              $key.Dispose()
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: typasya-${{ matrix.target }}

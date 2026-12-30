@@ -4,13 +4,21 @@ Typasya is a terminal typing app with 1,008 offline passages from Srila Prabhupa
 
 ## Install from the terminal
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) once. Then run the same command in PowerShell, macOS Terminal, or a Linux shell.
+**macOS and Linux** (Apple silicon or Intel on macOS, x86-64 on Linux)
 
 ```sh
-uv tool install https://github.com/matsya-dev/typasya/releases/download/v0.1.2/typasya-0.1.2-py3-none-any.whl
+sh -c 'set -e; url=https://raw.githubusercontent.com/matsya-dev/typasya/main/install.sh; if command -v curl >/dev/null; then installer=$(curl -fsSL "$url"); else installer=$(wget -qO- "$url"); fi; sh -c "$installer"' && export PATH="$HOME/.local/bin:$PATH"
 ```
 
-If uv reports that its tools directory is missing from PATH, run `uv tool update-shell` and open a new terminal. Type `typasya` to start. To uninstall, run `uv tool uninstall typasya`.
+**Windows PowerShell** (64-bit Windows)
+
+```powershell
+& ([scriptblock]::Create((Invoke-RestMethod 'https://raw.githubusercontent.com/matsya-dev/typasya/main/install.ps1' -ErrorAction Stop)))
+```
+
+Type `typasya` to start. The installers download the latest standalone build and add its folder to your user PATH. Run the same command again to update.
+
+If you already use [uv](https://docs.astral.sh/uv/guides/tools/), you can also install the wheel from the release.
 
 ## Portable downloads
 
