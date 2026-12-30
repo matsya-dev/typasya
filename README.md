@@ -1,6 +1,6 @@
 # typasya
 
-terminal typing practice app with 1,008 offline passages from Srila Prabhupada’s books and timed random word sprints.
+TUI typing practice with 1,008 offline passages from Srila Prabhupada’s books and timed random-word sprints.
 
 ![typasya demo of Bhagavad-gita 18.66 at 108 WPM, with a personal best and Ctrl+R retry](assets/typasya-demo.gif)
 
