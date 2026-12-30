@@ -18,7 +18,8 @@ sh -c 'set -e; url=https://raw.githubusercontent.com/matsya-dev/typasya/main/ins
 & ([scriptblock]::Create((Invoke-RestMethod 'https://raw.githubusercontent.com/matsya-dev/typasya/main/install.ps1' -ErrorAction Stop)))
 ```
 
-Type `typasya` to start. The installers download the latest standalone build and add its folder to your user PATH. Run the same command again to update.
+After installing, type `typasya` in the terminal to start. 
+The installers download the latest standalone build and add its folder to your user PATH. Run the same command again to update.
 
 ## Portable downloads
 
