@@ -32,6 +32,7 @@ To run from source, use Python 3.11 or later with curses support. On Windows, in
 | --- | --- |
 | Ctrl+Q | Switch between Quote mode and timed sprints before typing or after finishing |
 | Ctrl+P | Toggle punctuation and capitalization, then restart the current attempt |
+| Ctrl+R | Retry the current quote while typing or from the results screen |
 | Tab | Pick the next quote or restart the sprint |
 | 1, 2, 3 | Select a 15-, 30-, or 60-second sprint |
 | Ctrl+C | Quit |

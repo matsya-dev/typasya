@@ -280,17 +280,27 @@ def draw(screen, sprint, now, muted, correct, error, untyped, selected):
     state = "on" if sprint.punctuation else "off"
     put(help_row - 1, left, f"Ctrl+P punctuation {state}", muted)
     if sprint.quotes:
+        switch = sprint.started is None or sprint.finished
+        shortcuts = "Tab next quote   Ctrl+R retry"
+        quit_hint = "Ctrl+C quit"
+        if text_width >= len(shortcuts) + 3 + len(quit_hint):
+            shortcuts += f"   {quit_hint}"
+            if switch:
+                put(help_row, left, "Ctrl+Q timed sprint", muted)
+        else:
+            if text_width < len(shortcuts):
+                shortcuts = "Tab next   Ctrl+R retry"
+            put(help_row, left, f"Ctrl+Q sprint   {quit_hint}" if switch else quit_hint, muted)
+        put(help_row + 1, left, shortcuts, muted)
+    else:
         if sprint.started is None or sprint.finished:
-            put(help_row, left, "Ctrl+Q timed sprint", muted)
-    elif sprint.started is None or sprint.finished:
-        col = left
-        for i, seconds in enumerate(DURATIONS, 1):
-            label = f"{i} {seconds}s"
-            put(help_row, col, label, selected if seconds == sprint.duration else muted)
-            col += len(label) + 2
-        put(help_row, col, "Ctrl+Q quotes" if width - col >= 13 else "^Q", muted)
-    action = "next quote" if sprint.quotes else "restart"
-    put(help_row + 1, left, f"Tab {action}   Ctrl+C quit", muted)
+            col = left
+            for i, seconds in enumerate(DURATIONS, 1):
+                label = f"{i} {seconds}s"
+                put(help_row, col, label, selected if seconds == sprint.duration else muted)
+                col += len(label) + 2
+            put(help_row, col, "Ctrl+Q quotes" if width - col >= 13 else "^Q", muted)
+        put(help_row + 1, left, "Tab restart   Ctrl+C quit", muted)
     if cursor is not None:
         screen.move(*cursor)
     screen.refresh()
@@ -408,6 +418,8 @@ def play(screen, duration, shape):
             sprint.finished = True
         if key == "\t":
             sprint.restart()
+        elif key == "\x12" and sprint.quotes:
+            sprint.restart(keep_quote=True)
         elif key == "\x10":
             sprint.punctuation = not sprint.punctuation
             sprint.restart(keep_quote=True)
