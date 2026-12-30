@@ -1,0 +1,92 @@
+name: Build Typasya
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            target: linux-x64
+          - runner: macos-15
+            target: macos-arm64
+          - runner: macos-15-intel
+            target: macos-x64
+          - runner: windows-2022
+            target: windows-x64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install build dependencies
+        run: python -m pip install 'pyinstaller>=6,<7'
+      - name: Install Windows curses
+        if: runner.os == 'Windows'
+        run: python -m pip install 'windows-curses>=2.4,<3'
+      - name: Build executable
+        run: python -m PyInstaller --onefile --name typasya --add-data "quotes.json:." typasya
+      - name: Verify executable and create archive
+        env:
+          TYPASYA_TARGET: ${{ matrix.target }}
+        shell: python
+        run: |
+          import os
+          import subprocess
+          import tarfile
+          import zipfile
+          from pathlib import Path
+
+          binary = Path("dist/typasya.exe" if os.name == "nt" else "dist/typasya").resolve()
+          subprocess.run([binary, "--help"], check=True)
+          count = subprocess.check_output([binary, "--quote-count"], cwd=binary.parent, text=True)
+          if count.strip() != "1008":
+              raise SystemExit(f"Expected 1008 bundled quotes, found {count.strip()}")
+
+          package = Path("packages") / f"typasya-{os.environ['TYPASYA_TARGET']}"
+          package.parent.mkdir(exist_ok=True)
+          if os.name == "nt":
+              with zipfile.ZipFile(package.with_suffix(".zip"), "w", zipfile.ZIP_DEFLATED) as archive:
+                  archive.write(binary, binary.name)
+                  archive.write("README.md")
+          else:
+              with tarfile.open(package.with_suffix(".tar.gz"), "w:gz") as archive:
+                  archive.add(binary, arcname=binary.name)
+                  archive.add("README.md")
+      - uses: actions/upload-artifact@v4
+        with:
+          name: typasya-${{ matrix.target }}
+          path: packages/*
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: packages
+          merge-multiple: true
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$RELEASE_TAG" packages/* --verify-tag --title "Typasya $RELEASE_TAG" \
+            --notes "Terminal typing practice with 1,008 bundled passages. The macOS builds are not notarized."
