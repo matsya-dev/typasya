@@ -36,6 +36,52 @@ final front glass happen heavy human join level market matter meet middle
 moment month nature offer page person power reach ready reason remember river
 save send serve sleep speak spend spring stand summer teach thank touch train
 voice wait week winter wonder
+a am an and are as at be but by can did do for had has he her him his i if in is
+it its me my no nor not of off on or our out she so the to up us was we who
+why yes you yours
+accept add afternoon age ahead allow alone already amount angry apart apple
+area arm ask aunt autumn baby bake ball bank base bath beach bear beautiful
+bed begin behind bell bike bird birthday block boat bone borrow bottle box
+bread bright brother brown brush busy buy cake calm camp car card case cat
+chair chance cheap child children church circle clap climb clock cloud coat
+cold collect color company cook copy corner correct cost count cup dance dark
+daughter dead dear desk dinner dog done double dream drink drop dry dust duty
+ear eat edge eight either else empty enjoy evening exactly expect explain
+extra fill fine finger finish floor flower fly foot forget fork fresh friend
+fruit fun game garden gate glad goal gold gone grass ground guess hair happy
+hate health height hello hide hill hold horse hot hour hurt ice inside iron
+island key kid knee knife laugh leg lesson letter lie lift listen local lock
+lose lost loud love lunch machine mail map mark match maybe meal measure meat
+milk minute miss money mother mouth move movie mud myself narrow nation neck
+news nine noise nose nothing notice office outside paint pair park pass path
+pay peace pen pencil phone picture piece pink plant pocket poor possible
+present price problem promise proud pull push question quick quiet raise red
+return rice rich ride ring roll roof rope row rule safe salt sand seat seed
+sell seven share sheep ship shirt shoe shop sign sing sister sit six sky
+smile smoke snow son soon sorry space speed spoon star stick store sweet
+swim talk tall team tear ten thin third three throw ticket time tired today
+toe tomorrow top total track trip trust tube two uncle village visit wall
+wash wave way weather wet wheel wide wife wild win window wing wish woman
+women wrong yard yellow yesterday zero
+address advise afraid afternoon animal attention available basic beach beat
+beginning benefit better brain branch bus capital card cause century
+collect college community concern create crowd custom daily deal describe
+develop difference difficult direction doctor effect energy event exercise
+expect experience express fair famous farmer favorite fear fight fit fix
+forest future general happen healthy hearing history honest imagine improve
+include information interest invite issue language leader library likely
+limit machine material member method model modern natural necessary normal
+object oil original owner parent partner pattern perfect perhaps personal
+player practice prepare pressure private produce program protect public
+purpose quickly receive result route season section sentence serious
+shoulder silent single skill social special station student support system
+teacher term thank thought travel trouble understand useful value view
+welcome without within work written
+arati arjuna ashram bhagavad bhagavatam bhakti brahma caitanya chant chanting
+darsan deity devotee devotion ekadasi gita goloka gopal govinda guru hare
+harinama japa karma kirtan krishna lila madhava mantra mercy mridanga
+nityananda prabhupada prasadam radha rama sadhu sankirtan sastra seva temple
+tulasi vaisnava veda vishnu vrindavan yajna yoga
 """.split()
 WORDS = tuple(dict.fromkeys(WORDS))
 DURATIONS = (15, 30, 60)
@@ -43,28 +89,26 @@ DEFAULT_DURATION = 15
 CTRL_BACKSPACE = object()
 
 
-def sprint_sentences():
-    names = ("Mira", "Sam", "Ravi", "Nina", "Alex", "Leah")
-    places = ("market", "station", "cafe", "library", "park", "museum")
-    items = ("notebook", "ticket", "map", "postcard", "pencil", "guide")
-    templates = (
-        "At the {place}, {name} found a {item}.",
-        '"Where did you put the {item}?" asked {name}.',
-        "Before you leave, check the {place}'s opening hours.",
-        "A {item} costs ${price} today ({discount}% off).",
-        "{name} caught the {hour}:30 bus to the {place}.",
-        "Don't forget your {item}, {name}!",
-        "Meet {name} at the {place} near stop #{price}.",
-        "The {place} was quiet; even the front desk was empty.",
-    )
-    sentences = []
-    for template in random.sample(templates, len(templates)):
-        sentences.append(template.format(
-            name=random.choice(names), place=random.choice(places), item=random.choice(items),
-            price=random.randint(2, 25), discount=random.choice((10, 15, 20)),
-            hour=random.randint(1, 12),
-        ))
-    return " ".join(sentences)
+def punctuate_sprint(words):
+    start = 0
+    while start < len(words):
+        end = min(start + random.randint(5, 12), len(words))
+        if len(words) - end < 5:
+            end = len(words)
+
+        words[start] = words[start].capitalize()
+        words[end - 1] += random.choices((".", "?", "!"), weights=(12, 1, 1))[0]
+
+        if end - start >= 5 and random.random() < 0.12:
+            middle = random.randrange(start + 1, end - 1)
+            left, right = random.choice((('"', '"'), ("(", ")")))
+            words[middle] = left + words[middle] + right
+        if end - start >= 5 and random.random() < 0.65:
+            middle = random.randrange(start + 1, end - 1)
+            words[middle] += random.choices(
+                (",", ";", ":", " --", " &"), weights=(12, 1, 1, 1, 1)
+            )[0]
+        start = end
 
 
 class Sprint:
@@ -91,6 +135,7 @@ class Sprint:
                 words = re.findall(r"[a-z]+", self.prompt.lower().replace("'", ""))
                 self.prompt = " ".join(words)
         else:
+            self.last_sprint_word = None
             self.extend_prompt()
         self.typed = []
         self.attempts = 0
@@ -99,8 +144,18 @@ class Sprint:
         self.finished = False
 
     def extend_prompt(self):
-        batch = sprint_sentences() if self.punctuation else " ".join(random.choices(WORDS, k=100))
-        self.prompt += batch + " "
+        words = []
+        previous = self.last_sprint_word
+        for _ in range(100):
+            word = random.choice(WORDS)
+            while word == previous:
+                word = random.choice(WORDS)
+            words.append(word)
+            previous = word
+        self.last_sprint_word = previous
+        if self.punctuation:
+            punctuate_sprint(words)
+        self.prompt += " ".join(words) + " "
 
     def type(self, char, now):
         if self.started is None:
