@@ -22,7 +22,7 @@ jobs:
         include:
           - runner: ubuntu-24.04
             target: linux-x64
-          - runner: macos-15
+          - runner: macos-26
             target: macos-arm64
           - runner: macos-15-intel
             target: macos-x64
@@ -56,10 +56,12 @@ jobs:
           from pathlib import Path
 
           wheel, = Path("dist").glob("typasya-*.whl")
+          sprint_checks = Path("tests/test_sprint.py").resolve()
           with tempfile.TemporaryDirectory() as temp:
               scratch = Path(temp)
               bin_dir = scratch / "bin"
-              os.environ["UV_TOOL_DIR"] = str(scratch / "tools")
+              tools_dir = scratch / "tools"
+              os.environ["UV_TOOL_DIR"] = str(tools_dir)
               os.environ["UV_TOOL_BIN_DIR"] = str(bin_dir)
               subprocess.run(["uv", "tool", "install", "--python", sys.executable, wheel.resolve()], check=True)
               os.environ["PATH"] = os.pathsep.join([str(bin_dir), os.environ["PATH"]])
@@ -69,6 +71,8 @@ jobs:
               count = subprocess.check_output(["typasya", "--quote-count"], cwd=scratch, text=True)
               if count.strip() != "1008":
                   raise SystemExit(f"Expected 1008 installed quotes, found {count.strip()}")
+              interpreter = tools_dir / "typasya" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+              subprocess.run([interpreter, sprint_checks], cwd=scratch, check=True)
 
           if sys.platform == "linux":
               Path("packages").mkdir(exist_ok=True)
@@ -134,4 +138,4 @@ jobs:
             tag_options=(--target "$RELEASE_SHA")
           fi
           gh release create "$RELEASE_TAG" packages/* "${tag_options[@]}" --title "Typasya $RELEASE_TAG" \
-            --notes "Includes all 1,008 passages. See the README for terminal installation with uv on macOS, Windows, and Linux. The portable macOS binaries are not notarized."
+            --notes "Sprints now mix everyday English with Krishna consciousness vocabulary, avoid adjacent repeats, and optionally add light punctuation and capitals to the same random word pool. Includes all 1,008 quotes. See the README for terminal installation with uv on macOS, Windows, and Linux. The portable macOS binaries are not notarized."

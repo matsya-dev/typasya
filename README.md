@@ -7,7 +7,7 @@ Typasya is a terminal typing app with 1,008 offline passages from Srila Prabhupa
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) once. Then run the same command in PowerShell, macOS Terminal, or a Linux shell.
 
 ```sh
-uv tool install https://github.com/matsya-dev/typasya/releases/download/v0.1.1/typasya-0.1.1-py3-none-any.whl
+uv tool install https://github.com/matsya-dev/typasya/releases/download/v0.1.2/typasya-0.1.2-py3-none-any.whl
 ```
 
 If uv reports that its tools directory is missing from PATH, run `uv tool update-shell` and open a new terminal. Type `typasya` to start. To uninstall, run `uv tool uninstall typasya`.
