@@ -20,8 +20,6 @@ sh -c 'set -e; url=https://raw.githubusercontent.com/matsya-dev/typasya/main/ins
 
 Type `typasya` to start. The installers download the latest standalone build and add its folder to your user PATH. Run the same command again to update.
 
-If you already use [uv](https://docs.astral.sh/uv/guides/tools/), you can also install the wheel from the release.
-
 ## Portable downloads
 
 Download the archive for your operating system from GitHub Releases and extract it. Open a terminal in the extracted folder and run `./typasya` on macOS or Linux, or `.\typasya.exe` in PowerShell on Windows. On macOS, choose the archive for Apple silicon or Intel. The macOS builds do not have Developer ID signing or notarization.
