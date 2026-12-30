@@ -2,7 +2,7 @@
 
 terminal typing practice app with 1,008 offline passages from Srila Prabhupada’s books and timed random word sprints.
 
-![Typasya demo of Bhagavad-gita 18.66 at 108 WPM, with a personal best and Ctrl+R retry](assets/typasya-demo.gif)
+![typasya demo of Bhagavad-gita 18.66 at 108 WPM, with a personal best and Ctrl+R retry](assets/typasya-demo.gif)
 
 ## Install from the terminal
 
@@ -41,5 +41,5 @@ Use `--duration 15`, `--duration 30`, or `--duration 60` to start directly in Sp
 
 Sprints mix everyday English with Krishna consciousness vocabulary. Turning on punctuation adds capitals and marks to randomly selected words.
 
-Completed attempts show your personal-best WPM. Typasya saves records locally, with separate records for Quote mode and each sprint duration, and for punctuation on or off.
+Completed attempts show your personal-best WPM. typasya saves records locally, with separate records for Quote mode and each sprint duration, and for punctuation on or off.
 

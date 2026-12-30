@@ -1,4 +1,4 @@
-name: Build Typasya
+name: Build typasya
 
 on:
   push:
@@ -67,7 +67,7 @@ jobs:
               os.environ["PATH"] = os.pathsep.join([str(bin_dir), os.environ["PATH"]])
               command = shutil.which("typasya")
               if not command or Path(command).parent.resolve() != bin_dir.resolve():
-                  raise SystemExit("Typasya was not installed on PATH")
+                  raise SystemExit("typasya was not installed on PATH")
               count = subprocess.check_output(["typasya", "--quote-count"], cwd=scratch, text=True)
               if count.strip() != "1008":
                   raise SystemExit(f"Expected 1008 installed quotes, found {count.strip()}")
@@ -79,7 +79,7 @@ jobs:
               shutil.copy2(wheel, "packages")
       - name: Verify executable and create archive
         env:
-          TYPASYA_TARGET: ${{ matrix.target }}
+          PACKAGE_TARGET: ${{ matrix.target }}
         shell: python
         run: |
           import os
@@ -94,7 +94,7 @@ jobs:
           if count.strip() != "1008":
               raise SystemExit(f"Expected 1008 bundled quotes, found {count.strip()}")
 
-          package = Path("packages") / f"typasya-{os.environ['TYPASYA_TARGET']}"
+          package = Path("packages") / f"typasya-{os.environ['PACKAGE_TARGET']}"
           package.parent.mkdir(exist_ok=True)
           if os.name == "nt":
               with zipfile.ZipFile(package.with_suffix(".zip"), "w", zipfile.ZIP_DEFLATED) as archive:
@@ -133,12 +133,12 @@ jobs:
           }
           try {
               & ([scriptblock]::Create((Get-Content -LiteralPath install.ps1 -Raw)))
-              $bin = Join-Path $scratch 'Programs\Typasya'
+              $bin = Join-Path $scratch 'Programs\typasya'
               if ((Get-Command typasya -CommandType Application).Source -ne (Join-Path $bin 'typasya.exe')) {
-                  throw 'The installer did not put Typasya on this session PATH.'
+                  throw 'The installer did not put typasya on this session PATH.'
               }
               if (($key.GetValue('Path') -split ';') -notcontains $bin) {
-                  throw 'The installer did not save Typasya in the user PATH.'
+                  throw 'The installer did not save typasya in the user PATH.'
               }
               $count = & typasya --quote-count
               if ($LASTEXITCODE -ne 0 -or $count -ne '1008') {
@@ -191,6 +191,6 @@ jobs:
           notes="$RUNNER_TEMP/typasya-release-notes.md"
           sed -n '/^## Install from the terminal$/,/^## Portable downloads$/{ /^## Portable downloads$/d; p; }' README.md > "$notes"
           printf '\n## What’s new\n\n%s\n' \
-            'Typasya now remembers your personal-best WPM across launches. Quotes and each sprint duration track separate records with punctuation on and off. Press Ctrl+R to retry the current quote. The portable macOS binaries are not notarized.' >> "$notes"
-          gh release create "$RELEASE_TAG" packages/* "${tag_options[@]}" --title "Typasya $RELEASE_TAG" \
+            'typasya now remembers your personal-best WPM across launches. Quotes and each sprint duration track separate records with punctuation on and off. Press Ctrl+R to retry the current quote. The portable macOS binaries are not notarized.' >> "$notes"
+          gh release create "$RELEASE_TAG" packages/* "${tag_options[@]}" --title "typasya $RELEASE_TAG" \
             --notes-file "$notes"

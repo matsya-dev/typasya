@@ -94,9 +94,13 @@ CTRL_BACKSPACE = object()
 def score_path():
     if os.name == "nt":
         root = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local")
-        return root / "Typasya" / "scores.sqlite3"
+        return root / "typasya" / "scores.sqlite3"
     if sys.platform == "darwin":
-        return Path.home() / "Library" / "Application Support" / "Typasya" / "scores.sqlite3"
+        root = Path.home() / "Library" / "Application Support"
+        path = root / "typasya" / "scores.sqlite3"
+        legacy_path = root / path.parent.name.capitalize() / path.name
+        # Keep existing scores on case-sensitive volumes.
+        return legacy_path if not path.exists() and legacy_path.exists() else path
     root = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state")
     return root / "typasya" / "scores.sqlite3"
 

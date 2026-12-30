@@ -1,6 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from typasya import __main__ as app
 
@@ -61,6 +62,16 @@ class HighScoreTests(unittest.TestCase):
         self.assertTrue(quote.finished)
         self.assertIsNone(quote.best_wpm)
         self.assertEqual(quote.results(), (24, 100))
+
+    @unittest.skipIf(app.os.name == "nt", "macOS uses a different scores directory")
+    def test_macos_keeps_existing_scores_after_lowercase_rename(self):
+        home = self.path.parent
+        directory = home / "Library" / "Application Support"
+        with patch.object(app.sys, "platform", "darwin"), patch.object(Path, "home", return_value=home):
+            self.assertEqual(app.score_path(), directory / "typasya" / "scores.sqlite3")
+            legacy = directory / "typasya".capitalize() / "scores.sqlite3"
+            self.assertEqual(app.HighScores(legacy).record("quote", True, 108), 108)
+            self.assertEqual(app.HighScores(app.score_path()).record("quote", True, 90), 108)
 
 
 if __name__ == "__main__":

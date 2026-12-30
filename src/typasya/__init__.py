@@ -1,1 +1,1 @@
-"""Typasya terminal typing practice."""
+"""typasya terminal typing practice."""

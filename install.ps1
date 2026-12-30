@@ -4,7 +4,7 @@ if ($env:OS -ne 'Windows_NT') {
     throw 'Use install.sh on macOS or Linux.'
 }
 
-$bin = Join-Path $env:LOCALAPPDATA 'Programs\Typasya'
+$bin = Join-Path $env:LOCALAPPDATA 'Programs\typasya'
 $exe = Join-Path $bin 'typasya.exe'
 $temp = Join-Path ([IO.Path]::GetTempPath()) ('typasya-install-' + [Guid]::NewGuid())
 $archive = Join-Path $temp 'typasya.zip'
@@ -20,7 +20,7 @@ try {
     $downloaded = Join-Path $temp 'typasya.exe'
     & $downloaded --help | Out-Null
     if ($LASTEXITCODE -ne 0) {
-        throw 'The Typasya executable could not run on this system.'
+        throw 'The typasya executable could not run on this system.'
     }
     New-Item -ItemType Directory -Path $bin -Force | Out-Null
     Copy-Item -LiteralPath $downloaded -Destination $exe -Force
@@ -42,8 +42,8 @@ try {
         $key.SetValue('Path', $userPath, $kind)
 
         # Tell desktop applications to refresh their environment for future terminals.
-        if (-not ('Typasya.EnvironmentNotification' -as [type])) {
-            Add-Type -Namespace Typasya -Name EnvironmentNotification -MemberDefinition @'
+        if (-not ('typasya.EnvironmentNotification' -as [type])) {
+            Add-Type -Namespace typasya -Name EnvironmentNotification -MemberDefinition @'
 [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
 public static extern IntPtr SendMessageTimeout(
     IntPtr window, uint message, UIntPtr word, string text,
@@ -51,7 +51,7 @@ public static extern IntPtr SendMessageTimeout(
 '@
         }
         [UIntPtr]$result = [UIntPtr]::Zero
-        [void][Typasya.EnvironmentNotification]::SendMessageTimeout(
+        [void][typasya.EnvironmentNotification]::SendMessageTimeout(
             [IntPtr]0xffff, 0x001a, [UIntPtr]::Zero, 'Environment', 2, 1000, [ref]$result)
     }
 } finally {
@@ -61,4 +61,4 @@ public static extern IntPtr SendMessageTimeout(
 if (($env:Path -split ';') -notcontains $bin) {
     $env:Path = (@($bin, $env:Path) | Where-Object { $_ }) -join ';'
 }
-Write-Output "Installed Typasya at $exe. Run typasya to start."
+Write-Output "Installed typasya at $exe. Run typasya to start."
