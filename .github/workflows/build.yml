@@ -191,6 +191,6 @@ jobs:
           notes="$RUNNER_TEMP/typasya-release-notes.md"
           sed -n '/^## Install from the terminal$/,/^## Portable downloads$/{ /^## Portable downloads$/d; p; }' README.md > "$notes"
           printf '\n## What’s new\n\n%s\n' \
-            'Press Ctrl+R to retry the current quote while typing or from the results screen. Typasya keeps the quote and punctuation setting and resets timing and accuracy. The portable macOS binaries are not notarized.' >> "$notes"
+            'Typasya now remembers your personal-best WPM across launches. Quotes and each sprint duration track separate records with punctuation on and off. Press Ctrl+R to retry the current quote. The portable macOS binaries are not notarized.' >> "$notes"
           gh release create "$RELEASE_TAG" packages/* "${tag_options[@]}" --title "Typasya $RELEASE_TAG" \
             --notes-file "$notes"

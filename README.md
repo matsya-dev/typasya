@@ -41,6 +41,8 @@ Use `--duration 15`, `--duration 30`, or `--duration 60` to start directly in Sp
 
 Sprints mix everyday English with Krishna consciousness vocabulary. Turning on punctuation adds capitals and marks to randomly selected words.
 
+Completed attempts show your personal-best WPM. Typasya saves records locally, with separate records for Quote mode and each sprint duration, and for punctuation on or off.
+
 ## Passage credits
 
 The collection draws from *Bhagavad-gita As It Is*, *Srimad-Bhagavatam*, *Sri Caitanya-caritamrta*, and *The Nectar of Devotion*. Passage text courtesy of The Bhaktivedanta Book Trust International, Inc. Used with permission.

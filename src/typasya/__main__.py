@@ -5,9 +5,11 @@ import math
 import os
 import random
 import re
+import sqlite3
 import sys
 import time
 import tomllib
+from contextlib import closing
 from pathlib import Path
 
 WORDS = """
@@ -89,6 +91,43 @@ DEFAULT_DURATION = 15
 CTRL_BACKSPACE = object()
 
 
+def score_path():
+    if os.name == "nt":
+        root = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local")
+        return root / "Typasya" / "scores.sqlite3"
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support" / "Typasya" / "scores.sqlite3"
+    root = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state")
+    return root / "typasya" / "scores.sqlite3"
+
+
+class HighScores:
+    def __init__(self, path):
+        self.path = path
+
+    def record(self, mode, punctuation, wpm):
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            with closing(sqlite3.connect(self.path, timeout=0.25)) as database, database:
+                database.execute("""
+                    CREATE TABLE IF NOT EXISTS personal_bests (
+                        mode TEXT NOT NULL,
+                        punctuation INTEGER NOT NULL,
+                        wpm INTEGER NOT NULL,
+                        PRIMARY KEY (mode, punctuation)
+                    )
+                """)
+                database.execute("""
+                    INSERT INTO personal_bests (mode, punctuation, wpm) VALUES (?, ?, ?)
+                    ON CONFLICT (mode, punctuation) DO UPDATE SET wpm = max(wpm, excluded.wpm)
+                """, (mode, punctuation, wpm))
+                return database.execute("""
+                    SELECT wpm FROM personal_bests WHERE mode = ? AND punctuation = ?
+                """, (mode, punctuation)).fetchone()[0]
+        except (OSError, sqlite3.Error):
+            return None
+
+
 def punctuate_sprint(words):
     start = 0
     while start < len(words):
@@ -112,9 +151,10 @@ def punctuate_sprint(words):
 
 
 class Sprint:
-    def __init__(self, duration=DEFAULT_DURATION, quotes=None):
+    def __init__(self, duration=DEFAULT_DURATION, quotes=None, scores=None):
         self.punctuation = bool(quotes)
         self.quotes = quotes
+        self.scores = scores
         self.remaining_quotes = []
         self.duration = duration
         self.restart()
@@ -142,6 +182,7 @@ class Sprint:
         self.hits = 0
         self.deadline = None
         self.finished = False
+        self.best_wpm = None
 
     def extend_prompt(self):
         words = []
@@ -167,10 +208,23 @@ class Sprint:
         self.typed.append(char)
         if self.quotes:
             if len(self.typed) == len(self.prompt):
-                self.elapsed = max(now - self.started, 0.001)
-                self.finished = True
+                self.finish(max(now - self.started, 0.001))
         elif len(self.prompt) - len(self.typed) < 200:
             self.extend_prompt()
+
+    def expire(self, now):
+        if self.deadline is not None and now >= self.deadline:
+            self.finish(self.duration)
+
+    def finish(self, elapsed):
+        if self.finished:
+            return
+        self.elapsed = elapsed
+        self.finished = True
+        if self.scores is not None:
+            wpm, _ = self.results()
+            mode = "quote" if self.quotes else f"sprint-{self.duration}"
+            self.best_wpm = self.scores.record(mode, self.punctuation, round(wpm))
 
     def delete_word(self):
         while self.typed and self.typed[-1] == " ":
@@ -256,6 +310,10 @@ def draw(screen, sprint, now, muted, correct, error, untyped, selected):
     if sprint.finished:
         wpm, accuracy = sprint.results()
         put(top + 3, left, f"{wpm:.0f} WPM   {accuracy:.1f}% accuracy", curses.A_BOLD)
+        if sprint.best_wpm is not None:
+            put(top + 4, left, f"Personal best  {sprint.best_wpm} WPM", selected)
+        elif sprint.scores is not None:
+            put(top + 4, left, "Could not save personal best", muted)
     else:
         caret = len(sprint.typed)
         lines = list(prompt_lines(sprint.prompt, text_width))
@@ -387,16 +445,16 @@ def play(screen, duration, shape):
             correct = curses.color_pair(1)
             error = curses.color_pair(2) | curses.A_UNDERLINE
 
-    quote_session = Sprint(quotes=load_quotes())
-    timed_session = Sprint(DEFAULT_DURATION if duration is None else duration)
+    scores = HighScores(score_path())
+    quote_session = Sprint(quotes=load_quotes(), scores=scores)
+    timed_session = Sprint(DEFAULT_DURATION if duration is None else duration, scores=scores)
     sprint = quote_session if duration is None else timed_session
     legacy_ctrl_backspace = os.name != "nt" and curses.tigetstr("kbs") != b"\x08"
     visible = None
     screen.timeout(50)
     while True:
         now = time.monotonic()
-        if sprint.deadline is not None and now >= sprint.deadline:
-            sprint.finished = True
+        sprint.expire(now)
         cursor = draw(screen, sprint, now, muted, correct, error, untyped, selected)
         if visible != (cursor is not None):
             visible = cursor is not None
@@ -414,8 +472,7 @@ def play(screen, duration, shape):
             continue
 
         now = time.monotonic()
-        if sprint.deadline is not None and now >= sprint.deadline:
-            sprint.finished = True
+        sprint.expire(now)
         if key == "\t":
             sprint.restart()
         elif key == "\x12" and sprint.quotes:

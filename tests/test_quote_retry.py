@@ -23,6 +23,7 @@ class QuoteRetryTests(unittest.TestCase):
 
         with (
             patch.object(app, "load_quotes", return_value=[original, following]),
+            patch.object(app, "HighScores"),
             patch.object(app.random, "sample", return_value=[following, original]),
             patch.object(app, "draw", side_effect=record),
             patch.object(app.time, "monotonic", side_effect=count()),
