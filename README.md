@@ -1,6 +1,6 @@
-# Typasya
+# typasya
 
-Typasya is a terminal typing app with 1,008 offline passages from Srila Prabhupada’s books and timed word sprints. It opens in Quote mode with punctuation enabled and displays each passage’s reference while you type.
+terminal typing practice app with 1,008 offline passages from Srila Prabhupada’s books and timed random word sprints.
 
 ## Install from the terminal
 
@@ -43,6 +43,3 @@ Sprints mix everyday English with Krishna consciousness vocabulary. Turning on p
 
 Completed attempts show your personal-best WPM. Typasya saves records locally, with separate records for Quote mode and each sprint duration, and for punctuation on or off.
 
-## Passage credits
-
-The collection draws from *Bhagavad-gita As It Is*, *Srimad-Bhagavatam*, *Sri Caitanya-caritamrta*, and *The Nectar of Devotion*. Passage text courtesy of The Bhaktivedanta Book Trust International, Inc. Used with permission.
